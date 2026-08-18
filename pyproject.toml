@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "term-spectrogram"
+version = "0.1.0"
+description = "A terminal-native real-time audio spectrogram visualizer"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24",
+    "soundfile>=0.12",
+    "sounddevice>=0.4.6",
+]
+
+[project.scripts]
+termspec = "termspec.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["termspec*"]
