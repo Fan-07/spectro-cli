@@ -1,38 +1,19 @@
-# term-spectrogram
+term-spectrogram
 
-A terminal-native, real-time audio spectrogram visualizer — inspired by
-[Cava](https://github.com/karlstav/cava) and
-[Cmatrix](https://github.com/abishekvashok/cmatrix). Point it at a local
-audio (or video) file and it plays the file back while rendering a
-live, color-graded frequency spectrum directly in your terminal using
-Unicode block characters and a 256-color ANSI gradient.
+A terminal-native, real-time audio spectrogram visualizer, inspired by Cava and Cmatrix. Point it at a local audio (or video) file and it plays the file back while rendering a live, color-graded frequency spectrum directly in your terminal using Unicode block characters and a 256-color ANSI gradient.
 
-```
  my_song.mp3  |  20 Hz - 16000 Hz  |  q to quit
                         ▂▃▅▇█▇▅▃▂▁
                     ▁▃▅▇█████████▇▅▃▁
                 ▁▃▅▇███████████████████▇▅▃▁
             ▁▃▅▇█████████████████████████████▇▅▃▁
-```
-
-## Features
-
-- **Interactive prompts** — no flags to memorize; run it and it asks
-  what file to play and what frequency range to look at.
-- **Recommended or custom frequency range** — pick a sensible preset
-  or type your own min/max in Hz.
-- **Real audio + video support** — native WAV/FLAC/OGG/AIFF via
-  `libsndfile`, plus MP3/AAC/M4A/MP4/MKV/MOV/etc. via an `ffmpeg`
-  fallback (audio track only, for video files).
-- **Synced playback** — the FFT analysis runs inside the same audio
-  callback that feeds your speakers, so what you see matches what you
-  hear.
-- **Log-frequency, dB-scaled bands** — spacing and amplitude scaling
-  matches how humans actually perceive pitch and loudness.
-
-## Project layout
-
-```
+Features
+Interactive prompts, no flags to memorize. Run it and it asks what file to play and what frequency range to look at.
+Recommended or custom frequency range: pick a sensible preset or type your own min/max in Hz.
+Real audio + video support: native WAV/FLAC/OGG/AIFF via libsndfile, plus MP3/AAC/M4A/MP4/MKV/MOV/etc. via an ffmpeg fallback (audio track only, for video files).
+Synced playback: the FFT analysis runs inside the same audio callback that feeds your speakers, so what you see matches what you hear.
+Log-frequency, dB-scaled bands: spacing and amplitude scaling matches how humans actually perceive pitch and loudness.
+Project layout
 term-spectrogram/
 ├── termspec/
 │   ├── __init__.py
@@ -46,43 +27,46 @@ term-spectrogram/
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
-```
+Requirements
+Python 3.10+
+ffmpeg on your PATH, only needed for compressed formats (MP3, AAC, M4A) or video files. WAV/FLAC/OGG/AIFF work without it.
+A working audio output device, accessible via PortAudio (used by sounddevice).
+macOS / Windows: works out of the box once the Python package is installed.
+Linux: install the portaudio package from your distro before installing the Python requirements, or sounddevice will fail to import. On Arch: sudo pacman -S portaudio. On Debian/Ubuntu: sudo apt install libportaudio2.
+Setup
+bash
+# 1. Install system dependencies first
+# Arch:
+sudo pacman -S python python-pip ffmpeg portaudio
+# Debian/Ubuntu:
+sudo apt install python3 python3-pip python3-venv ffmpeg libportaudio2
 
-## Requirements
-
-- Python 3.10+
-- [`ffmpeg`](https://ffmpeg.org/) on your `PATH` — only needed for
-  compressed formats (MP3, AAC, M4A) or video files. WAV/FLAC/OGG/AIFF
-  work without it.
-- A working audio output device, accessible via
-  [PortAudio](http://www.portaudio.com/) (used by `sounddevice`).
-  - macOS / Windows: works out of the box once the Python package is installed.
-  - Linux: `sudo apt install libportaudio2` (Debian/Ubuntu) if you hit
-    an import error for `sounddevice`.
-
-## Setup
-
-```bash
-# 1. Clone (or, if you're starting from this scaffold, just cd in)
+# 2. Clone the repo (name the local folder whatever you like)
 git clone <your-fork-or-remote-url> term-spectrogram
 cd term-spectrogram
 
-# 2. Create a virtual environment
-python3 -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
+# 3. Create a virtual environment
+python -m venv .venv
 
-# 3. Install dependencies
+# 4. Activate it. The command depends on your shell:
+source .venv/bin/activate           # bash / zsh
+source .venv/bin/activate.fish      # fish
+source .venv/bin/activate.csh       # csh / tcsh
+# Your prompt should show a (.venv) prefix once this worked.
+
+# 5. Install dependencies
 pip install -r requirements.txt
 
-# 4. (Optional) install as an editable package to get the `termspec` command
+# 6. Install the package itself so the `termspec` command is available
 pip install -e .
-```
 
-### Initializing this as your own Git repo
+If step 5 or 6 fails with an "externally-managed-environment" error (PEP 668), it means the virtual environment was not actually activated and pip fell back to your system Python. Go back to step 4, run which python afterward, and confirm it points somewhere inside .venv/bin/python before continuing. Do not use --break-system-packages to work around this. It installs into your system Python instead of fixing the real problem.
+
+Initializing this as your own Git repo
 
 If you're starting from this scaffold rather than an existing clone:
 
-```bash
+bash
 cd term-spectrogram
 git init
 git add .
@@ -90,32 +74,35 @@ git commit -m "Initial commit: terminal spectrogram tool"
 git branch -M main
 git remote add origin <your-empty-github-repo-url>
 git push -u origin main
-```
+Usage
 
-## Usage
+Every new terminal session needs the virtual environment reactivated before termspec will work. It does not persist across sessions.
 
-```bash
-# via the installed console script
+bash
+cd term-spectrogram
+source .venv/bin/activate           # or activate.fish, see above
 termspec
 
-# or directly, without installing
+If you skipped pip install -e ., run it as a module instead:
+
+bash
 python -m termspec
-```
 
 You'll be walked through two prompts:
 
-**1. File path**
+1. File path
 
-```
 File path: ~/Music/track.flac
-```
 
-Relative paths, `~`, and quoted paths (drag-and-drop into most
-terminals wraps the path in quotes) all work.
+Relative paths, ~, and quoted paths (drag-and-drop into most terminals wraps the path in quotes) all work. If you're not sure of a file's exact path, either drag it from your file manager into the terminal window, or find it first with:
 
-**2. Frequency range**
+bash
+find ~ -iname "*.mp3"
 
-```
+(swap *.mp3 for *.wav, *.flac, etc.)
+
+2. Frequency range
+
 Select a frequency range to visualize:
   1) Recommended - full-spectrum overview (20 Hz - 16 kHz)
   2) Full audible range (20 Hz - 20 kHz)
@@ -125,54 +112,40 @@ Select a frequency range to visualize:
   c) Custom range
 
 Choice [1]:
-```
 
-Pick a number, or `c` to type your own min/max in Hz (capped at the
-file's Nyquist frequency, i.e. half its sample rate).
+Pick a number, or c to type your own min/max in Hz (capped at the file's Nyquist frequency, i.e. half its sample rate).
 
-Playback then starts immediately alongside the visualization.
-Press **`q`** (or **Esc**) at any time to stop and exit.
+Playback then starts immediately alongside the visualization. Press q (or Esc) at any time to stop and exit.
 
-## How it works
+Optional: a one-word shortcut
 
-1. `audio.py` loads the whole file into memory as mono float32 samples
-   (transcoding via `ffmpeg` first if needed), so seeking/looping is
-   trivial and the render loop never blocks on I/O.
-2. `cli.py` opens a `sounddevice.OutputStream`. Its audio callback both
-   writes the next chunk of samples to the output device **and**
-   captures the trailing ~2048-sample window for analysis, pushing it
-   onto a thread-safe queue — this is what keeps the visuals locked to
-   the audio.
-3. `dsp.py`'s `BandMapper` windows that chunk (Hann window), runs an
-   FFT, and folds the linear FFT bins into N logarithmically-spaced
-   frequency bands between your chosen min/max Hz, converting to dB
-   and normalizing to `0..1`.
-4. `render.py` draws one terminal column per band using Unicode block
-   elements (`▁▂▃▄▅▆▇█`) for sub-cell-height precision, colored via a
-   256-color ANSI gradient (blue → cyan → green → yellow → red) keyed
-   to magnitude, redrawn via `curses` at ~60 fps.
+If you use fish and want to skip the cd/activate/run steps each time, add a function to ~/.config/fish/config.fish:
 
-## Extending it
+fish
+function spectro
+    cd ~/path/to/term-spectrogram
+    source .venv/bin/activate.fish
+    termspec
+end
 
-- **More presets**: add entries to `PRESETS` in `presets.py`.
-- **Different color themes**: edit `COLOR_RAMP` in `render.py` (any
-  valid 256-color palette indices).
-- **Braille-cell rendering** for higher horizontal density: swap the
-  block-drawing loop in `render.py` for a Braille dot-matrix encoder
-  (2×4 sub-pixels per cell) if you want Cava-style ultra-fine bars.
-- **Looping/seeking**: `cli.py`'s playback position is just an index
-  into the in-memory `samples` array — wrap it modulo `len(samples)`
-  for looping, or wire up arrow keys in `render.py` to seek.
+Reload with source ~/.config/fish/config.fish (or open a new terminal), then just type spectro from anywhere. For bash/zsh, add the equivalent as a function in ~/.bashrc or ~/.zshrc, using source .venv/bin/activate instead.
 
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| `sounddevice` import error | Install PortAudio (`libportaudio2` on Linux) |
-| `ffmpeg failed to decode ...` / "ffmpeg wasn't found" | Install `ffmpeg` and ensure it's on `PATH` |
-| Terminal shows garbled characters instead of blocks | Use a terminal + font with good Unicode block-element and 256-color support (iTerm2, Windows Terminal, most modern Linux terminals) |
-| No sound but visualization runs | Check your system's default output device; `sounddevice.query_devices()` in a Python shell lists options |
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+How it works
+audio.py loads the whole file into memory as mono float32 samples (transcoding via ffmpeg first if needed), so seeking/looping is trivial and the render loop never blocks on I/O.
+cli.py opens a sounddevice.OutputStream. Its audio callback both writes the next chunk of samples to the output device and captures the trailing ~2048-sample window for analysis, pushing it onto a thread-safe queue. This is what keeps the visuals locked to the audio.
+dsp.py's BandMapper windows that chunk (Hann window), runs an FFT, and folds the linear FFT bins into N logarithmically-spaced frequency bands between your chosen min/max Hz, converting to dB and normalizing to 0..1.
+render.py draws one terminal column per band using Unicode block elements (▁▂▃▄▅▆▇█) for sub-cell-height precision, colored via a 256-color ANSI gradient (blue to cyan to green to yellow to red) keyed to magnitude, redrawn via curses at roughly 60 fps.
+Extending it
+More presets: add entries to PRESETS in presets.py.
+Different color themes: edit COLOR_RAMP in render.py (any valid 256-color palette indices).
+Braille-cell rendering for higher horizontal density: swap the block-drawing loop in render.py for a Braille dot-matrix encoder (2x4 sub-pixels per cell) if you want Cava-style ultra-fine bars.
+Looping/seeking: cli.py's playback position is just an index into the in-memory samples array. Wrap it modulo len(samples) for looping, or wire up arrow keys in render.py to seek.
+Troubleshooting
+Symptom	Fix
+sounddevice import error	Install PortAudio at the OS level first (portaudio on Arch, libportaudio2 on Debian/Ubuntu), then reinstall Python requirements
+fish: Unknown command: termspec or No module named termspec	The virtual environment isn't activated in this terminal. Run source .venv/bin/activate.fish (fish) or source .venv/bin/activate (bash/zsh) from inside the project folder, then try again
+error: externally-managed-environment during pip install	Same root cause as above: the venv wasn't active, so pip tried to touch your system Python. Activate the venv first; do not pass --break-system-packages
+cd: The directory '...' does not exist	You're not in the right parent folder. Use find ~ -iname "term-spectrogram" -type d (or your renamed folder name) to locate it, or use the full path
+ffmpeg failed to decode ... / "ffmpeg wasn't found"	Install ffmpeg and ensure it's on PATH
+Terminal shows garbled characters instead of blocks	Use a terminal and font with good Unicode block-element and 256-color support (iTerm2, Windows Terminal, most modern Linux terminals)
+No sound but visualization runs	Check your system's default output device; sounddevice.query_devices() in a Python shell lists options
