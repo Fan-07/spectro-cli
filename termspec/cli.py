@@ -1,13 +1,4 @@
-"""Interactive CLI entry point.
-
-Flow:
-  1. Prompt for an audio/video file path, load it.
-  2. Prompt for a frequency range (recommended preset or custom min/max).
-  3. Start audio playback; the playback callback also performs the FFT
-     analysis for whatever's currently playing, and hands magnitude
-     frames to the curses renderer so the visualization stays in sync
-     with what's audibly playing.
-"""
+"""Interactive CLI entry point."""
 from __future__ import annotations
 
 import curses

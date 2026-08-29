@@ -1,9 +1,3 @@
-"""Curses-based terminal renderer.
-
-Draws vertical bars (Unicode block elements, for sub-character-cell
-resolution) colored via a 256-color ANSI gradient keyed to magnitude,
-similar in spirit to Cava/Cmatrix-style visualizers.
-"""
 from __future__ import annotations
 
 import curses
@@ -12,10 +6,8 @@ from typing import Callable, Optional
 
 import numpy as np
 
-# Eighths-of-a-block, for smooth sub-cell bar heights.
 SUB_BLOCKS = " ▁▂▃▄▅▆▇█"
 
-# 256-color ramp: deep blue -> cyan -> green -> yellow -> red (loud).
 COLOR_RAMP = [
     17, 18, 19, 20, 21, 27, 33, 39, 45, 51,
     50, 49, 48, 47, 46, 82, 118, 154, 190,

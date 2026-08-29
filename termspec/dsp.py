@@ -1,10 +1,3 @@
-"""FFT windowing and log-frequency band mapping.
-
-We take a raw PCM frame, window it, FFT it, then collapse the linear FFT
-bins into `n_bands` logarithmically-spaced frequency bands between fmin
-and fmax (log spacing matches how humans perceive pitch, and how tools
-like Cava lay out their bars).
-"""
 from __future__ import annotations
 
 import numpy as np

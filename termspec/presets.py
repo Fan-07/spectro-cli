@@ -1,5 +1,3 @@
-"""Named frequency-range presets offered at the interactive prompt."""
-
 # key -> (label, min_hz, max_hz)
 PRESETS = {
     "1": ("Recommended - full-spectrum overview (20 Hz - 16 kHz)", 20, 16000),

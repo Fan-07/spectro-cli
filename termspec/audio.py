@@ -1,10 +1,3 @@
-"""Audio loading and decoding utilities.
-
-Handles native audio formats directly via `soundfile` (libsndfile), and
-transparently transcodes anything else (mp3, aac, m4a, or video containers
-like mp4/mkv/mov/webm) to a temporary WAV using `ffmpeg`, extracting only
-the audio stream.
-"""
 from __future__ import annotations
 
 import shutil
@@ -23,7 +16,6 @@ TRANSCODE_EXTS = {
 
 
 class AudioLoadError(RuntimeError):
-    """Raised when a file can't be loaded/decoded into samples."""
 
 
 def _transcode_to_wav(path: Path) -> Path:
@@ -57,11 +49,7 @@ def _to_mono(data: np.ndarray) -> np.ndarray:
 
 
 def load_audio(path: str) -> tuple[np.ndarray, int]:
-    """Load a file into (mono float32 samples, sample_rate).
-
-    Accepts common audio formats natively and falls back to ffmpeg for
-    compressed audio or video containers (audio track only).
-    """
+   
     p = Path(path).expanduser().resolve()
     if not p.exists():
         raise AudioLoadError(f"No such file: {p}")
