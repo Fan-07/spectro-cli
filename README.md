@@ -1,5 +1,5 @@
 term-spectrogram
-
+(termispec)
 A terminal-native, real-time audio spectrogram visualizer, inspired by Cava and Cmatrix. Point it at a local audio (or video) file and it plays the file back while rendering a live, color-graded frequency spectrum directly in your terminal using Unicode block characters and a 256-color ANSI gradient.
 
  my_song.mp3  |  20 Hz - 16000 Hz  |  q to quit
@@ -41,7 +41,7 @@ sudo pacman -S python python-pip ffmpeg portaudio
 # Debian/Ubuntu:
 sudo apt install python3 python3-pip python3-venv ffmpeg libportaudio2
 
-# 2. Clone the repo (name the local folder whatever you like)
+# 2. Clone the repo (name the local folder whatever you want)
 git clone <your-fork-or-remote-url> term-spectrogram
 cd term-spectrogram
 
