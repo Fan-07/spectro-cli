@@ -16,6 +16,7 @@ TRANSCODE_EXTS = {
 
 
 class AudioLoadError(RuntimeError):
+    """Raised when a file can't be loaded/decoded into samples."""
 
 
 def _transcode_to_wav(path: Path) -> Path:

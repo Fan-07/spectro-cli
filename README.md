@@ -1,5 +1,4 @@
-term-spectrogram
-(termispec)
+term-spectrogram (termspec)
 A terminal-native, real-time audio spectrogram visualizer, inspired by Cava and Cmatrix. Point it at a local audio (or video) file and it plays the file back while rendering a live, color-graded frequency spectrum directly in your terminal using Unicode block characters and a 256-color ANSI gradient.
 
  my_song.mp3  |  20 Hz - 16000 Hz  |  q to quit
@@ -33,6 +32,15 @@ ffmpeg on your PATH, only needed for compressed formats (MP3, AAC, M4A) or video
 A working audio output device, accessible via PortAudio (used by sounddevice).
 macOS / Windows: works out of the box once the Python package is installed.
 Linux: install the portaudio package from your distro before installing the Python requirements, or sounddevice will fail to import. On Arch: sudo pacman -S portaudio. On Debian/Ubuntu: sudo apt install libportaudio2.
+Quick install from GitHub
+After installing the system dependencies below, this is all you need:
+
+bash
+pip install "git+https://github.com/Fan-07/spectro-cli.git"
+termspec
+
+Then continue to Usage below. The steps that follow are the full setup with a virtual environment, which is recommended.
+
 Setup
 bash
 # 1. Install system dependencies first
@@ -41,8 +49,8 @@ sudo pacman -S python python-pip ffmpeg portaudio
 # Debian/Ubuntu:
 sudo apt install python3 python3-pip python3-venv ffmpeg libportaudio2
 
-# 2. Clone the repo (name the local folder whatever you want)
-git clone <your-fork-or-remote-url> term-spectrogram
+# 2. Clone the repo
+git clone https://github.com/Fan-07/spectro-cli.git term-spectrogram
 cd term-spectrogram
 
 # 3. Create a virtual environment
@@ -62,18 +70,6 @@ pip install -e .
 
 If step 5 or 6 fails with an "externally-managed-environment" error (PEP 668), it means the virtual environment was not actually activated and pip fell back to your system Python. Go back to step 4, run which python afterward, and confirm it points somewhere inside .venv/bin/python before continuing. Do not use --break-system-packages to work around this. It installs into your system Python instead of fixing the real problem.
 
-Initializing this as your own Git repo
-
-If you're starting from this scaffold rather than an existing clone:
-
-bash
-cd term-spectrogram
-git init
-git add .
-git commit -m "Initial commit: terminal spectrogram tool"
-git branch -M main
-git remote add origin <your-empty-github-repo-url>
-git push -u origin main
 Usage
 
 Every new terminal session needs the virtual environment reactivated before termspec will work. It does not persist across sessions.
