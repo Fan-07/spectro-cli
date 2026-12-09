@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import tempfile
@@ -28,7 +29,9 @@ def _transcode_to_wav(path: Path) -> Path:
             "      Ubuntu:  sudo apt install ffmpeg\n"
             "      Windows: winget install ffmpeg"
         )
-    tmp_path = Path(tempfile.mkstemp(suffix=".wav", prefix="termspec_")[1])
+    fd, name = tempfile.mkstemp(suffix=".wav", prefix="termspec_")
+    os.close(fd)  # ffmpeg writes the file itself; don't leak the descriptor
+    tmp_path = Path(name)
     cmd = [
         "ffmpeg", "-y", "-i", str(path),
         "-vn",          # drop any video stream
@@ -43,14 +46,32 @@ def _transcode_to_wav(path: Path) -> Path:
     return tmp_path
 
 
-def _to_mono(data: np.ndarray) -> np.ndarray:
+def to_playback_channels(data: np.ndarray) -> np.ndarray:
+    """Return float32 samples shaped (n, 1) or (n, 2).
+
+    Mono and stereo are kept as they are. Anything with more than two
+    channels (e.g. 5.1) is downmixed to mono, since taking just the first
+    two channels would drop the centre (dialogue) channel.
+    """
+    if data.ndim == 1:
+        data = data[:, np.newaxis]
+    if data.shape[1] > 2:
+        data = data.mean(axis=1, keepdims=True)
+    return np.ascontiguousarray(data, dtype=np.float32)
+
+
+def to_mono(data: np.ndarray) -> np.ndarray:
     if data.ndim == 1:
         return data.astype(np.float32)
     return data.mean(axis=1).astype(np.float32)
 
 
 def load_audio(path: str) -> tuple[np.ndarray, int]:
-   
+    """Load a file into memory.
+
+    Returns (samples, sample_rate) where samples is float32 shaped (n, 1)
+    or (n, 2), ready for playback.
+    """
     p = Path(path).expanduser().resolve()
     if not p.exists():
         raise AudioLoadError(f"No such file: {p}")
@@ -69,10 +90,19 @@ def load_audio(path: str) -> tuple[np.ndarray, int]:
         # only fall back to an ffmpeg transcode if that fails.
         try:
             data, sr = sf.read(str(p), dtype="float32", always_2d=True)
-            return _to_mono(data), sr
-        except Exception:
-            tmp_file = _transcode_to_wav(p)
+        except Exception as native_err:
+            try:
+                tmp_file = _transcode_to_wav(p)
+            except AudioLoadError as e:
+                raise AudioLoadError(
+                    f"libsndfile couldn't read '{p.name}' ({native_err}), "
+                    f"and the ffmpeg fallback failed too:\n{e}"
+                ) from e
             read_path = tmp_file
+        else:
+            if data.shape[0] == 0:
+                raise AudioLoadError(f"'{p.name}' contains no audio samples.")
+            return to_playback_channels(data), sr
 
     try:
         data, sr = sf.read(str(read_path), dtype="float32", always_2d=True)
@@ -85,4 +115,4 @@ def load_audio(path: str) -> tuple[np.ndarray, int]:
     if data.shape[0] == 0:
         raise AudioLoadError(f"'{p.name}' contains no audio samples.")
 
-    return _to_mono(data), sr
+    return to_playback_channels(data), sr
