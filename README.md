@@ -1,7 +1,7 @@
 term-spectrogram (termspec)
 A terminal-native, real-time audio spectrogram visualizer, inspired by Cava and Cmatrix. Point it at a local audio (or video) file and it plays the file back while rendering a live, color-graded frequency spectrum directly in your terminal using Unicode block characters and a 256-color ANSI gradient.
 
- my_song.mp3  |  20 Hz - 16000 Hz  |  q to quit
+ my_song.mp3  |  20 Hz - 16000 Hz  | q to quit
                         ▂▃▅▇█▇▅▃▂▁
                     ▁▃▅▇█████████▇▅▃▁
                 ▁▃▅▇███████████████████▇▅▃▁
